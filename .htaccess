@@ -1,0 +1,30 @@
+# ============================================================
+# .htaccess — Apache URL Rewriting Rules
+# ============================================================
+# This file tells Apache to send ALL requests to index.php
+# so our Router can handle them.
+#
+# Example:
+#   User visits: http://localhost/my-project/auth/login
+#   Apache sees: /my-project/auth/login
+#   Rewrites to: /my-project/index.php
+#   Our Router reads "auth/login" and calls AuthController@loginPage
+# ============================================================
+
+Options -Indexes
+RewriteEngine On
+
+# ── KEY RULE: pass real files/folders directly (CSS, JS, images) ──
+# Without these two lines, CSS/JS/image files would be sent to index.php
+# and would return a 404 instead of the actual file content.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Send everything else to index.php so our Router handles it
+RewriteRule ^(.*)$ index.php [QSA,L]
+
+# ── Prevent access to hidden files (like .env, .git) ──────────
+<FilesMatch "^\\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
